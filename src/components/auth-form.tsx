@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -160,6 +160,14 @@ export function AuthForm() {
               </button>
             </div>
           </div>
+
+          {modo === "ingresar" && (
+            <div className="flex justify-end">
+              <Link to="/recuperar" className="text-sm font-medium text-primary hover:underline">
+                ¿Olvidaste tu contraseña?
+              </Link>
+            </div>
+          )}
 
           <Button type="submit" size="lg" className="h-12 w-full rounded-xl" disabled={cargando}>
             {cargando ? <Loader2 className="animate-spin" /> : <ArrowRight />}
