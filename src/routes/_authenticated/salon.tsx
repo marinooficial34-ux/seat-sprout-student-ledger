@@ -58,7 +58,7 @@ function CuposError({ error }: ErrorComponentProps) {
       <div className="max-w-md text-center" role="alert">
         <AlertCircle className="mx-auto size-9 text-destructive" />
         <h1 className="mt-4 font-display text-3xl font-semibold">No pudimos cargar el salón</h1>
-        <p className="mt-3 text-muted-foreground">{error.message}</p>
+        <p className="mt-3 text-muted-foreground">{error instanceof Error ? error.message : "Ocurrió un error inesperado."}</p>
         <Button className="mt-6" onClick={() => void router.invalidate()}>Intentar de nuevo</Button>
       </div>
     </main>
