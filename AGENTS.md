@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Student edits and payment reads/writes use authenticated TanStack server functions with the caller's RLS-scoped client; never use the admin client for these ordinary operations.
+- Edits use a validated field allowlist that excludes seat numbers, seat state and identifiers; preserve fixed seats and private photo paths.
+- Photo replacement uploads a new private object and retains the previous photo; remove only a newly uploaded object if its save fails.
+- Payment history is student-scoped and paginated; retrying a payment uses its stable ID to avoid duplicate entries.
+- Attach the Supabase bearer token in function middleware while preserving request middleware; protected server functions validate caller access independently.

@@ -39,7 +39,7 @@ async function liberarReserva(cupoId: string): Promise<void> {
     .eq("estado_cupo", "reservado");
 }
 
-async function subirFoto(foto: File, numeroCupo: number): Promise<string> {
+export async function subirFoto(foto: File, numeroCupo: number): Promise<string> {
   if (foto.size > 5 * 1024 * 1024) {
     throw new Error("La foto supera el límite de 5 MB.");
   }
