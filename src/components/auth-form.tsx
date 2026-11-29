@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { ArrowRight, ChevronDown, Eye, EyeOff, Inbox, KeyRound, Loader2, Lock, Mail, UserCheck } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,8 @@ export function AuthForm() {
   const [mostrarPassword, setMostrarPassword] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [confirmacionEnviada, setConfirmacionEnviada] = useState(false);
+  const [ayudaAbierta, setAyudaAbierta] = useState(false);
+  const ayudaRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
   async function enviar(event: FormEvent<HTMLFormElement>) {
@@ -179,6 +181,53 @@ export function AuthForm() {
           </Button>
         </form>
       )}
+
+      <div className="mt-6" ref={ayudaRef}>
+        <button
+          type="button"
+          onClick={() => {
+            const abrir = !ayudaAbierta;
+            setAyudaAbierta(abrir);
+            if (abrir) {
+              requestAnimationFrame(() =>
+                ayudaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+              );
+            }
+          }}
+          aria-expanded={ayudaAbierta}
+          className="flex w-full items-center justify-between rounded-xl border bg-card px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
+        >
+          ¿No puedes entrar?
+          <ChevronDown
+            className={cn("size-4 text-muted-foreground transition-transform", ayudaAbierta && "rotate-180")}
+          />
+        </button>
+
+        {ayudaAbierta && (
+          <ul className="mt-2 space-y-3 rounded-xl border bg-card p-4 text-sm leading-relaxed text-muted-foreground">
+            <li className="flex gap-2.5">
+              <KeyRound className="mt-0.5 size-4 shrink-0 text-primary" />
+              <span>
+                Olvidaste la contraseña: pulsa <strong className="text-foreground">¿Olvidaste tu contraseña?</strong>{" "}
+                y pide un enlace. Puedes pedirlo las veces que haga falta.
+              </span>
+            </li>
+            <li className="flex gap-2.5">
+              <Inbox className="mt-0.5 size-4 shrink-0 text-primary" />
+              <span>
+                El enlace no llega o ya venció: revisa la carpeta de spam y pídelo otra vez. Si sigue sin llegar,
+                el administrador te restablece la contraseña.
+              </span>
+            </li>
+            <li className="flex gap-2.5">
+              <UserCheck className="mt-0.5 size-4 shrink-0 text-primary" />
+              <span>
+                Tu cuenta es nueva y ves «Acceso pendiente»: falta que el administrador la active.
+              </span>
+            </li>
+          </ul>
+        )}
+      </div>
 
       <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
         <Lock className="mt-0.5 size-3.5 shrink-0" />
