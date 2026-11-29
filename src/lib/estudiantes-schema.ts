@@ -15,8 +15,8 @@ export const estudianteSchema = z.object({
 export type EdicionEstudiante = z.infer<typeof estudianteSchema>;
 
 export function camposEstudiante(input: EdicionEstudiante) {
-  const { cupoId: _id, ...campos } = estudianteSchema.parse(input);
-  return campos;
+  const { cupoId: _id, foto_url, ...campos } = estudianteSchema.parse(input);
+  return { ...campos, ...(foto_url === undefined ? {} : { foto_url }) };
 }
 
 export const pagoSchema = z.object({
