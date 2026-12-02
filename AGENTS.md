@@ -34,3 +34,6 @@ use the editor.
 - Photo replacement uploads a new private object and retains the previous photo; remove only a newly uploaded object if its save fails.
 - Payment history is student-scoped and paginated; retrying a payment uses its stable ID to avoid duplicate entries.
 - Attach the Supabase bearer token in function middleware while preserving request middleware; protected server functions validate caller access independently.
+- Removing a member clears the seat row to the fixed empty-seat values via an authenticated server function, never a row DELETE; payments are removed first (admin-only by RLS) so they cannot leak to the seat's next occupant.
+- The member code is derived from the seat number (S + number), not stored; why: seats are fixed and codes stay unique.
+- Member search is local component state, not URL search; why: the auth layout's beforeLoad re-verifies the session on every navigation.

@@ -28,9 +28,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { EditarEstudiante } from "@/components/editar-estudiante";
+import { EliminarIntegrante } from "@/components/eliminar-integrante";
 import { PagosEstudiante } from "@/components/pagos-estudiante";
 import { cuposQueryOptions, registrarEstudiante } from "@/lib/cupos";
-import { pagoAlDia, type Cupo } from "@/lib/cupos-model";
+import { codigoIntegrante, pagoAlDia, type Cupo } from "@/lib/cupos-model";
 import { cn } from "@/lib/utils";
 
 interface CupoDialogProps {
@@ -44,7 +45,7 @@ export function CupoDialog({ cupo, onClose }: CupoDialogProps) {
       {cupo && (
         <DialogContent className="max-h-[92dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-3xl p-5 sm:max-w-xl sm:p-7">
           {cupo.estado_cupo === "ocupado" ? (
-            <FichaEstudiante cupo={cupo} />
+            <FichaEstudiante cupo={cupo} onClose={onClose} />
           ) : cupo.estado_cupo === "disponible" && cupo.numero_cupo !== null ? (
             <FormularioRegistro cupo={cupo} onClose={onClose} />
           ) : (
@@ -94,7 +95,7 @@ function FotoEstudiante({ path, nombre }: { path: string | null; nombre: string 
   );
 }
 
-function FichaEstudiante({ cupo: inicial }: { cupo: Cupo }) {
+function FichaEstudiante({ cupo: inicial, onClose }: { cupo: Cupo; onClose: () => void }) {
   const [editando, setEditando] = useState(false);
   const { data: actual } = useQuery({
     ...cuposQueryOptions,
@@ -115,7 +116,7 @@ function FichaEstudiante({ cupo: inicial }: { cupo: Cupo }) {
     <div>
       <DialogHeader className="pr-8 text-left">
         <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-          Cupo {cupo.numero_cupo}
+          Cupo {cupo.numero_cupo} · Código {codigoIntegrante(cupo.numero_cupo)}
         </p>
         <DialogTitle className="font-display text-3xl">Ficha del estudiante</DialogTitle>
         <DialogDescription>Información registrada en este cupo.</DialogDescription>
@@ -156,12 +157,12 @@ function FichaEstudiante({ cupo: inicial }: { cupo: Cupo }) {
             ))}
           </dl>
 
-          <Button
-            className="mt-5 w-full uppercase tracking-wide sm:w-auto"
-            onClick={() => setEditando(true)}
-          >
-            <Pencil /> Editar información
-          </Button>
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+            <Button className="w-full uppercase tracking-wide sm:w-auto" onClick={() => setEditando(true)}>
+              <Pencil /> Editar información
+            </Button>
+            <EliminarIntegrante cupo={cupo} onDeleted={onClose} />
+          </div>
 
           <PagosEstudiante estudianteId={cupo.id} />
         </>
@@ -170,9 +171,16 @@ function FichaEstudiante({ cupo: inicial }: { cupo: Cupo }) {
   );
 }
 
-function FormularioRegistro({ cupo, onClose }: { cupo: Cupo; onClose: () => void }) {
+function FormularioRegistro({ cupo: inicial, onClose }: { cupo: Cupo; onClose: () => void }) {
   const [foto, setFoto] = useState<File | null>(null);
+  const [cupoId, setCupoId] = useState(inicial.id);
   const queryClient = useQueryClient();
+  const { data: libres = [] } = useQuery({
+    ...cuposQueryOptions,
+    select: (lista) =>
+      lista.filter((item) => item.estado_cupo === "disponible" && item.numero_cupo !== null),
+  });
+  const cupo = libres.find((item) => item.id === cupoId) ?? inicial;
   const mutation = useMutation({
     mutationFn: registrarEstudiante,
     onSuccess: async (resultado) => {
@@ -229,14 +237,32 @@ function FormularioRegistro({ cupo, onClose }: { cupo: Cupo; onClose: () => void
           <Plus className="size-5" />
         </div>
         <DialogTitle className="font-display text-3xl">
-          Registrar en el cupo {cupo.numero_cupo}
+          Registrar integrante {codigoIntegrante(cupo.numero_cupo)}
         </DialogTitle>
         <DialogDescription>
-          Completa los datos del estudiante. El cupo pasará a estar ocupado.
+          Completa los datos del integrante. El cupo {cupo.numero_cupo} pasará a estar ocupado.
         </DialogDescription>
       </DialogHeader>
 
       <form className="mt-6 space-y-4" onSubmit={enviar}>
+        <div className="space-y-2">
+          <Label htmlFor="codigo">Código de integrante</Label>
+          <select
+            id="codigo"
+            value={cupo.id}
+            onChange={(event) => setCupoId(event.target.value)}
+            disabled={mutation.isPending}
+            className="flex h-11 w-full rounded-md border bg-background px-3 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            {(libres.length > 0 ? libres : [cupo]).map((item) => (
+              <option key={item.id} value={item.id}>
+                {codigoIntegrante(item.numero_cupo)} · Cupo {item.numero_cupo}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-muted-foreground">El código corresponde al cupo que ocupará.</p>
+        </div>
+
         <div className="space-y-2">
           <Label htmlFor="nombre">Nombre completo</Label>
           <Input

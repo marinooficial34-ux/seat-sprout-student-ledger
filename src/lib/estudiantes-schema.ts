@@ -30,3 +30,15 @@ export const pagoSchema = z.object({
 
 export type RegistroPago = z.infer<typeof pagoSchema>;
 export const PAGOS_POR_PAGINA = 10;
+/** Eliminar un integrante vacía sus datos y libera el cupo; la fila y su número nunca se tocan. */
+export const CUPO_VACIO = {
+  nombre: null,
+  edad: null,
+  documento: null,
+  grupo: null,
+  cargo: null,
+  telefono: null,
+  foto_url: null,
+  estado_pago: "Pendiente",
+  estado_cupo: "disponible",
+} as const;

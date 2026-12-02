@@ -1,3 +1,3 @@
 # Tareas
 
-- [ ] Probar con una sesión real: guardar una edición, cambiar la foto y registrar un pago (el agente no modifica estudiantes reales sin permiso).
+- [ ] Probar con una sesión real: editar, cambiar la foto, registrar un pago, agregar un integrante y eliminar uno (el agente no modifica integrantes reales sin permiso).

@@ -8,16 +8,20 @@ import {
   Loader2,
   Plus,
   RefreshCw,
+  Search,
   User,
+  UserPlus,
   Users,
 } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { CupoDialog } from "@/components/cupo-dialog";
 import { SignOutButton } from "@/components/sign-out-button";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cuposQueryOptions } from "@/lib/cupos";
-import { pagoAlDia, resumenCupos, type Cupo } from "@/lib/cupos-model";
+import { buscarIntegrantes, pagoAlDia, resumenCupos, type Cupo } from "@/lib/cupos-model";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/salon")({
@@ -126,7 +130,17 @@ function SalonPage() {
   const { userEmail } = Route.useRouteContext();
   const [seleccionado, setSeleccionado] = useState<Cupo | null>(null);
   const queryClient = useQueryClient();
+  // La búsqueda vive en estado local: llevarla a la URL repetiría la verificación de sesión en cada tecla.
+  const [busqueda, setBusqueda] = useState("");
   const resumen = resumenCupos(cupos);
+  const buscando = busqueda.trim() !== "";
+  const visibles = buscarIntegrantes(cupos, busqueda);
+
+  function agregarIntegrante() {
+    const libre = cupos.find((cupo) => cupo.estado_cupo === "disponible" && cupo.numero_cupo !== null);
+    if (libre) setSeleccionado(libre);
+    else toast.info("Los 32 cupos están ocupados. Elimina un integrante para liberar un cupo.");
+  }
 
   return (
     <div className="min-h-dvh bg-background">
@@ -155,14 +169,19 @@ function SalonPage() {
             <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight sm:text-5xl">Tu salón, de un vistazo</h1>
             <p className="mt-2 text-sm text-muted-foreground sm:text-base">Selecciona un cupo para ver su ficha o registrar un estudiante.</p>
           </div>
-          <Button
-            variant="outline"
-            className="w-fit rounded-xl"
-            onClick={() => void queryClient.invalidateQueries({ queryKey: ["cupos"] })}
-            disabled={isRefetching}
-          >
-            <RefreshCw className={cn(isRefetching && "animate-spin")} /> Actualizar
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button className="rounded-xl" onClick={agregarIntegrante}>
+              <UserPlus /> Agregar integrante
+            </Button>
+            <Button
+              variant="outline"
+              className="rounded-xl"
+              onClick={() => void queryClient.invalidateQueries({ queryKey: ["cupos"] })}
+              disabled={isRefetching}
+            >
+              <RefreshCw className={cn(isRefetching && "animate-spin")} /> Actualizar
+            </Button>
+          </div>
         </section>
 
         <section className="mt-7 grid grid-cols-3 gap-3" aria-label="Resumen del salón">
@@ -208,11 +227,40 @@ function SalonPage() {
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-4 gap-2.5 sm:grid-cols-6 sm:gap-3 lg:grid-cols-8">
-            {cupos.map((cupo) => (
-              <CupoCard key={cupo.id} cupo={cupo} onSelect={setSeleccionado} />
-            ))}
+          <div className="mt-5">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="search"
+                value={busqueda}
+                onChange={(event) => setBusqueda(event.target.value)}
+                placeholder="Buscar por nombre, apellido, identificación o código (S1)"
+                aria-label="Buscar integrantes"
+                className="h-11 rounded-xl pl-10"
+              />
+            </div>
+            {buscando && (
+              <p className="mt-2 text-xs text-muted-foreground" role="status">
+                {visibles.length === 1 ? "1 integrante encontrado" : `${visibles.length} integrantes encontrados`}
+              </p>
+            )}
           </div>
+
+          {buscando && visibles.length === 0 ? (
+            <div className="mt-5 rounded-2xl border border-dashed p-8 text-center">
+              <p className="font-semibold">Ningún integrante coincide con «{busqueda.trim()}»</p>
+              <p className="mt-1 text-sm text-muted-foreground">Revisa el nombre, la identificación o el código.</p>
+              <Button variant="outline" className="mt-4 rounded-xl" onClick={() => setBusqueda("")}>
+                Ver todos los cupos
+              </Button>
+            </div>
+          ) : (
+            <div className="mt-5 grid grid-cols-4 gap-2.5 sm:grid-cols-6 sm:gap-3 lg:grid-cols-8">
+              {visibles.map((cupo) => (
+                <CupoCard key={cupo.id} cupo={cupo} onSelect={setSeleccionado} />
+              ))}
+            </div>
+          )}
         </section>
       </main>
 
