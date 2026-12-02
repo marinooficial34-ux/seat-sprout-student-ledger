@@ -7,6 +7,7 @@ import {
   Clock,
   FileText,
   Loader2,
+  Pencil,
   Phone,
   Plus,
   User,
@@ -26,7 +27,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { registrarEstudiante } from "@/lib/cupos";
+import { EditarEstudiante } from "@/components/editar-estudiante";
+import { PagosEstudiante } from "@/components/pagos-estudiante";
+import { cuposQueryOptions, registrarEstudiante } from "@/lib/cupos";
 import { pagoAlDia, type Cupo } from "@/lib/cupos-model";
 import { cn } from "@/lib/utils";
 
@@ -50,10 +53,13 @@ export function CupoDialog({ cupo, onClose }: CupoDialogProps) {
               <DialogHeader className="mt-4 text-center">
                 <DialogTitle className="font-display text-3xl">Cupo {cupo.numero_cupo}</DialogTitle>
                 <DialogDescription>
-                  Este cupo tiene una reserva en curso. Actualiza el panel en unos momentos para consultar su estado.
+                  Este cupo tiene una reserva en curso. Actualiza el panel en unos momentos para
+                  consultar su estado.
                 </DialogDescription>
               </DialogHeader>
-              <Button className="mt-6" variant="outline" onClick={onClose}>Cerrar</Button>
+              <Button className="mt-6" variant="outline" onClick={onClose}>
+                Cerrar
+              </Button>
             </div>
           )}
         </DialogContent>
@@ -88,7 +94,13 @@ function FotoEstudiante({ path, nombre }: { path: string | null; nombre: string 
   );
 }
 
-function FichaEstudiante({ cupo }: { cupo: Cupo }) {
+function FichaEstudiante({ cupo: inicial }: { cupo: Cupo }) {
+  const [editando, setEditando] = useState(false);
+  const { data: actual } = useQuery({
+    ...cuposQueryOptions,
+    select: (lista) => lista.find((item) => item.id === inicial.id),
+  });
+  const cupo = actual ?? inicial;
   const nombre = cupo.nombre || "Estudiante registrado";
   const alDia = pagoAlDia(cupo.estado_pago);
   const detalles = [
@@ -102,7 +114,9 @@ function FichaEstudiante({ cupo }: { cupo: Cupo }) {
   return (
     <div>
       <DialogHeader className="pr-8 text-left">
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary">Cupo {cupo.numero_cupo}</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+          Cupo {cupo.numero_cupo}
+        </p>
         <DialogTitle className="font-display text-3xl">Ficha del estudiante</DialogTitle>
         <DialogDescription>Información registrada en este cupo.</DialogDescription>
       </DialogHeader>
@@ -125,16 +139,33 @@ function FichaEstudiante({ cupo }: { cupo: Cupo }) {
         </div>
       </div>
 
-      <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-        {detalles.map(({ icon: Icon, etiqueta, valor }) => (
-          <div key={etiqueta} className="rounded-xl border p-3.5">
-            <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <Icon className="size-3.5" /> {etiqueta}
-            </dt>
-            <dd className="mt-1.5 break-words text-sm font-semibold">{valor || "No registrado"}</dd>
-          </div>
-        ))}
-      </dl>
+      {editando ? (
+        <EditarEstudiante cupo={cupo} onDone={() => setEditando(false)} />
+      ) : (
+        <>
+          <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+            {detalles.map(({ icon: Icon, etiqueta, valor }) => (
+              <div key={etiqueta} className="rounded-xl border p-3.5">
+                <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                  <Icon className="size-3.5" /> {etiqueta}
+                </dt>
+                <dd className="mt-1.5 break-words text-sm font-semibold">
+                  {valor || "No registrado"}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <Button
+            className="mt-5 w-full uppercase tracking-wide sm:w-auto"
+            onClick={() => setEditando(true)}
+          >
+            <Pencil /> Editar información
+          </Button>
+
+          <PagosEstudiante estudianteId={cupo.id} />
+        </>
+      )}
     </div>
   );
 }
@@ -197,35 +228,75 @@ function FormularioRegistro({ cupo, onClose }: { cupo: Cupo; onClose: () => void
         <div className="mb-2 flex size-10 items-center justify-center rounded-xl bg-available-soft text-available-foreground">
           <Plus className="size-5" />
         </div>
-        <DialogTitle className="font-display text-3xl">Registrar en el cupo {cupo.numero_cupo}</DialogTitle>
-        <DialogDescription>Completa los datos del estudiante. El cupo pasará a estar ocupado.</DialogDescription>
+        <DialogTitle className="font-display text-3xl">
+          Registrar en el cupo {cupo.numero_cupo}
+        </DialogTitle>
+        <DialogDescription>
+          Completa los datos del estudiante. El cupo pasará a estar ocupado.
+        </DialogDescription>
       </DialogHeader>
 
       <form className="mt-6 space-y-4" onSubmit={enviar}>
         <div className="space-y-2">
           <Label htmlFor="nombre">Nombre completo</Label>
-          <Input id="nombre" name="nombre" required minLength={3} maxLength={120} autoComplete="name" className="h-11" />
+          <Input
+            id="nombre"
+            name="nombre"
+            required
+            minLength={3}
+            maxLength={120}
+            autoComplete="name"
+            className="h-11"
+          />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="documento">Documento</Label>
-            <Input id="documento" name="documento" required minLength={3} maxLength={40} className="h-11" />
+            <Input
+              id="documento"
+              name="documento"
+              required
+              minLength={3}
+              maxLength={40}
+              className="h-11"
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="edad">Edad</Label>
-            <Input id="edad" name="edad" type="number" required min={1} max={120} className="h-11" />
+            <Input
+              id="edad"
+              name="edad"
+              type="number"
+              required
+              min={1}
+              max={120}
+              className="h-11"
+            />
           </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="telefono">Teléfono</Label>
-            <Input id="telefono" name="telefono" type="tel" required minLength={6} maxLength={30} autoComplete="tel" className="h-11" />
+            <Input
+              id="telefono"
+              name="telefono"
+              type="tel"
+              required
+              minLength={6}
+              maxLength={30}
+              autoComplete="tel"
+              className="h-11"
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="estado_pago">Estado de pago</Label>
-            <select id="estado_pago" name="estado_pago" className="flex h-11 w-full rounded-md border bg-background px-3 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+            <select
+              id="estado_pago"
+              name="estado_pago"
+              className="flex h-11 w-full rounded-md border bg-background px-3 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            >
               <option value="Pendiente">Pendiente</option>
               <option value="Al día">Al día</option>
             </select>
@@ -234,17 +305,23 @@ function FormularioRegistro({ cupo, onClose }: { cupo: Cupo; onClose: () => void
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="grupo">Grupo <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+            <Label htmlFor="grupo">
+              Grupo <span className="font-normal text-muted-foreground">(opcional)</span>
+            </Label>
             <Input id="grupo" name="grupo" maxLength={60} className="h-11" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="cargo">Cargo <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+            <Label htmlFor="cargo">
+              Cargo <span className="font-normal text-muted-foreground">(opcional)</span>
+            </Label>
             <Input id="cargo" name="cargo" maxLength={80} className="h-11" />
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="foto">Fotografía <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+          <Label htmlFor="foto">
+            Fotografía <span className="font-normal text-muted-foreground">(opcional)</span>
+          </Label>
           <div className="flex items-center gap-3 rounded-xl border border-dashed p-3">
             <Camera className="size-5 shrink-0 text-muted-foreground" />
             <Input
@@ -259,7 +336,9 @@ function FormularioRegistro({ cupo, onClose }: { cupo: Cupo; onClose: () => void
         </div>
 
         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" onClick={onClose} disabled={mutation.isPending}>Cancelar</Button>
+          <Button type="button" variant="outline" onClick={onClose} disabled={mutation.isPending}>
+            Cancelar
+          </Button>
           <Button type="submit" disabled={mutation.isPending}>
             {mutation.isPending ? <Loader2 className="animate-spin" /> : <Plus />}
             {mutation.isPending ? "Registrando…" : "Registrar estudiante"}
