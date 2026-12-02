@@ -29,6 +29,7 @@ export type Database = {
           numero_cupo: number | null
           telefono: string | null
         }
+        ComputedFields: never
         Insert: {
           cargo?: string | null
           created_at?: string | null
@@ -68,6 +69,7 @@ export type Database = {
           id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           concepto: string
           estado?: string
@@ -102,6 +104,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -124,6 +127,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
