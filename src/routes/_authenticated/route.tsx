@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { Clock, LayoutGrid } from "lucide-react";
+import { Clock, HeartPulse } from "lucide-react";
 
 import { SignOutButton } from "@/components/sign-out-button";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,8 +37,8 @@ function AuthenticatedLayout() {
           <Clock className="size-6" />
         </div>
         <div className="mt-6 flex items-center justify-center gap-2 text-primary">
-          <LayoutGrid className="size-5" />
-          <span className="font-display text-2xl font-semibold">Salón 32</span>
+          <HeartPulse className="size-5" />
+          <span className="font-display text-2xl font-semibold">MARINO ID</span>
         </div>
         <h1 className="mt-5 font-display text-3xl font-semibold">Acceso pendiente</h1>
         <p className="mt-3 leading-relaxed text-muted-foreground">

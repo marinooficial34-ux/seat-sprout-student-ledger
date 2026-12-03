@@ -4,7 +4,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
-  LayoutGrid,
+  HeartPulse,
   Loader2,
   Plus,
   RefreshCw,
@@ -27,9 +27,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/salon")({
   head: () => ({
     meta: [
-      { title: "Panel de cupos | Salón 32" },
+      { title: "Panel de cupos | MARINO ID" },
       { name: "description", content: "Panel privado para consultar y administrar los 32 cupos del salón." },
-      { property: "og:title", content: "Panel de cupos | Salón 32" },
+      { property: "og:title", content: "Panel de cupos | MARINO ID" },
       { property: "og:description", content: "Consulta disponibilidad, estudiantes y estados de pago." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -148,11 +148,11 @@ function SalonPage() {
         <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <LayoutGrid className="size-5" />
+              <HeartPulse className="size-5" />
             </div>
             <div>
-              <p className="font-display text-xl font-semibold leading-none">Salón 32</p>
-              <p className="mt-1 hidden text-[10px] font-semibold tracking-widest text-muted-foreground sm:block">GESTIÓN DE CUPOS</p>
+              <p className="font-display text-xl font-semibold leading-none">MARINO ID</p>
+              <p className="mt-1 hidden text-[10px] font-semibold tracking-widest text-muted-foreground sm:block">TU SALUD EN MIS MANOS</p>
             </div>
           </div>
           <div className="flex items-center gap-1 sm:gap-3">

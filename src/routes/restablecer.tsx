@@ -14,15 +14,15 @@ export const Route = createFileRoute("/restablecer")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Crear contraseña nueva | Salón 32" },
+      { title: "Crear contraseña nueva | MARINO ID" },
       {
         name: "description",
-        content: "Define una contraseña nueva para tu cuenta de Salón 32.",
+        content: "Define una contraseña nueva para tu cuenta de MARINO ID.",
       },
-      { property: "og:title", content: "Crear contraseña nueva | Salón 32" },
+      { property: "og:title", content: "Crear contraseña nueva | MARINO ID" },
       {
         property: "og:description",
-        content: "Define una contraseña nueva para tu cuenta de Salón 32.",
+        content: "Define una contraseña nueva para tu cuenta de MARINO ID.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

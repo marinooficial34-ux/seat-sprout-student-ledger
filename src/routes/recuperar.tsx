@@ -11,12 +11,12 @@ import { solicitarEnlaceRecuperacion } from "@/lib/auth-recuperacion";
 export const Route = createFileRoute("/recuperar")({
   head: () => ({
     meta: [
-      { title: "Recuperar contraseña | Salón 32" },
+      { title: "Recuperar contraseña | MARINO ID" },
       {
         name: "description",
-        content: "Solicita un enlace por correo para crear una contraseña nueva en Salón 32.",
+        content: "Solicita un enlace por correo para crear una contraseña nueva en MARINO ID.",
       },
-      { property: "og:title", content: "Recuperar contraseña | Salón 32" },
+      { property: "og:title", content: "Recuperar contraseña | MARINO ID" },
       {
         property: "og:description",
         content: "Solicita un enlace por correo para crear una contraseña nueva.",

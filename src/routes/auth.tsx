@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { LayoutGrid, Loader2, ShieldCheck } from "lucide-react";
+import { HeartPulse, Loader2, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { AuthForm } from "@/components/auth-form";
@@ -8,10 +8,10 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Iniciar sesión | Salón 32" },
-      { name: "description", content: "Acceso privado para usuarios autorizados del Salón 32." },
-      { property: "og:title", content: "Iniciar sesión | Salón 32" },
-      { property: "og:description", content: "Acceso privado para usuarios autorizados del Salón 32." },
+      { title: "Iniciar sesión | MARINO ID" },
+      { name: "description", content: "Acceso privado para usuarios autorizados de MARINO ID." },
+      { property: "og:title", content: "Iniciar sesión | MARINO ID" },
+      { property: "og:description", content: "Acceso privado para usuarios autorizados de MARINO ID." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -23,11 +23,11 @@ function Brand() {
   return (
     <div className="flex items-center gap-3">
       <div className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-soft">
-        <LayoutGrid className="size-5" />
+        <HeartPulse className="size-5" />
       </div>
       <div>
-        <p className="font-display text-2xl font-semibold leading-none">Salón 32</p>
-        <p className="mt-1 text-xs font-medium tracking-wide text-muted-foreground">GESTIÓN DE CUPOS</p>
+        <p className="font-display text-2xl font-semibold leading-none">MARINO ID</p>
+        <p className="mt-1 text-xs font-medium tracking-wide text-muted-foreground">TU SALUD EN MIS MANOS</p>
       </div>
     </div>
   );
@@ -65,11 +65,11 @@ function AuthPage() {
       <section className="auth-visual relative hidden overflow-hidden p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
         <div className="relative z-10 flex items-center gap-3">
           <div className="flex size-11 items-center justify-center rounded-xl bg-primary-foreground/10">
-            <LayoutGrid className="size-5" />
+            <HeartPulse className="size-5" />
           </div>
           <div>
-            <p className="font-display text-2xl font-semibold leading-none">Salón 32</p>
-            <p className="mt-1 text-xs font-medium tracking-wide text-primary-foreground/70">GESTIÓN DE CUPOS</p>
+            <p className="font-display text-2xl font-semibold leading-none">MARINO ID</p>
+            <p className="mt-1 text-xs font-medium tracking-wide text-primary-foreground/70">TU SALUD EN MIS MANOS</p>
           </div>
         </div>
 
