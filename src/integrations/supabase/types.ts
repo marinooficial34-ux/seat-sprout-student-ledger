@@ -14,6 +14,106 @@ export type Database = {
   }
   public: {
     Tables: {
+      actividad_asignaciones: {
+        Row: {
+          actividad_id: string
+          created_at: string
+          id: string
+          responsabilidad: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actividad_id: string
+          created_at?: string
+          id?: string
+          responsabilidad?: string | null
+          user_id: string
+        }
+        Update: {
+          actividad_id?: string
+          created_at?: string
+          id?: string
+          responsabilidad?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "actividad_asignaciones_actividad_id_fkey"
+            columns: ["actividad_id"]
+            isOneToOne: false
+            referencedRelation: "actividades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "actividad_asignaciones_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      actividades: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          descripcion: string | null
+          evento_id: string | null
+          fecha: string
+          hora_fin: string | null
+          hora_inicio: string | null
+          id: string
+          lugar: string | null
+          para_todos: boolean
+          publicado: boolean
+          tipo: string
+          titulo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          descripcion?: string | null
+          evento_id?: string | null
+          fecha: string
+          hora_fin?: string | null
+          hora_inicio?: string | null
+          id?: string
+          lugar?: string | null
+          para_todos?: boolean
+          publicado?: boolean
+          tipo: string
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          descripcion?: string | null
+          evento_id?: string | null
+          fecha?: string
+          hora_fin?: string | null
+          hora_inicio?: string | null
+          id?: string
+          lugar?: string | null
+          para_todos?: boolean
+          publicado?: boolean
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "actividades_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "eventos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       estudiantes: {
         Row: {
           cargo: string | null
@@ -28,6 +128,7 @@ export type Database = {
           nombre: string | null
           numero_cupo: number | null
           telefono: string | null
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -43,6 +144,7 @@ export type Database = {
           nombre?: string | null
           numero_cupo?: number | null
           telefono?: string | null
+          user_id?: string | null
         }
         Update: {
           cargo?: string | null
@@ -57,8 +159,154 @@ export type Database = {
           nombre?: string | null
           numero_cupo?: number | null
           telefono?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estudiantes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      eventos: {
+        Row: {
+          archivado: boolean
+          created_at: string
+          created_by: string | null
+          descripcion: string | null
+          fecha: string
+          hora: string | null
+          id: string
+          lugar: string | null
+          nombre: string
+          publicado: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          archivado?: boolean
+          created_at?: string
+          created_by?: string | null
+          descripcion?: string | null
+          fecha: string
+          hora?: string | null
+          id?: string
+          lugar?: string | null
+          nombre: string
+          publicado?: boolean
+          updated_at?: string
+        }
+        Update: {
+          archivado?: boolean
+          created_at?: string
+          created_by?: string | null
+          descripcion?: string | null
+          fecha?: string
+          hora?: string | null
+          id?: string
+          lugar?: string | null
+          nombre?: string
+          publicado?: boolean
+          updated_at?: string
         }
         Relationships: []
+      }
+      historial: {
+        Row: {
+          accion: string
+          created_at: string
+          id: string
+          registro_id: string | null
+          resumen: string | null
+          tabla: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accion: string
+          created_at?: string
+          id?: string
+          registro_id?: string | null
+          resumen?: string | null
+          tabla: string
+          user_id?: string | null
+        }
+        Update: {
+          accion?: string
+          created_at?: string
+          id?: string
+          registro_id?: string | null
+          resumen?: string | null
+          tabla?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      notificaciones: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          mensaje: string
+          titulo: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mensaje: string
+          titulo: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mensaje?: string
+          titulo?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificaciones_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notificaciones_leidas: {
+        Row: {
+          leida_en: string
+          notificacion_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          leida_en?: string
+          notificacion_id: string
+          user_id?: string
+        }
+        Update: {
+          leida_en?: string
+          notificacion_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificaciones_leidas_notificacion_id_fkey"
+            columns: ["notificacion_id"]
+            isOneToOne: false
+            referencedRelation: "notificaciones"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pagos: {
         Row: {
@@ -100,23 +348,29 @@ export type Database = {
         Row: {
           activo: boolean
           created_at: string
+          debe_cambiar_password: boolean
           email: string
           id: string
+          nombre: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
+          debe_cambiar_password?: boolean
           email: string
           id: string
+          nombre?: string | null
           updated_at?: string
         }
         Update: {
           activo?: boolean
           created_at?: string
+          debe_cambiar_password?: boolean
           email?: string
           id?: string
+          nombre?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -124,27 +378,93 @@ export type Database = {
       roles_usuario: {
         Row: {
           id: string
+          principal: boolean
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         ComputedFields: never
         Insert: {
           id?: string
+          principal?: boolean
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
           id?: string
+          principal?: boolean
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
         }
         Relationships: []
+      }
+      solicitudes_cambio: {
+        Row: {
+          actividad_id: string
+          created_at: string
+          estado: string
+          fecha_propuesta: string | null
+          hora_fin_propuesta: string | null
+          hora_inicio_propuesta: string | null
+          id: string
+          motivo: string
+          respuesta: string | null
+          resuelto_en: string | null
+          resuelto_por: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actividad_id: string
+          created_at?: string
+          estado?: string
+          fecha_propuesta?: string | null
+          hora_fin_propuesta?: string | null
+          hora_inicio_propuesta?: string | null
+          id?: string
+          motivo: string
+          respuesta?: string | null
+          resuelto_en?: string | null
+          resuelto_por?: string | null
+          user_id?: string
+        }
+        Update: {
+          actividad_id?: string
+          created_at?: string
+          estado?: string
+          fecha_propuesta?: string | null
+          hora_fin_propuesta?: string | null
+          hora_inicio_propuesta?: string | null
+          id?: string
+          motivo?: string
+          respuesta?: string | null
+          resuelto_en?: string | null
+          resuelto_por?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solicitudes_cambio_actividad_id_fkey"
+            columns: ["actividad_id"]
+            isOneToOne: false
+            referencedRelation: "actividades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "solicitudes_cambio_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      es_admin: { Args: { _user_id: string }; Returns: boolean }
+      es_admin_principal: { Args: { _user_id: string }; Returns: boolean }
       es_usuario_activo: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
@@ -163,6 +483,10 @@ export type Database = {
         Returns: string
       }
       reservar_cupo: { Args: { p_numero: number }; Returns: string }
+      resolver_solicitud: {
+        Args: { p_aprobar: boolean; p_id: string; p_respuesta: string }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "usuario"
