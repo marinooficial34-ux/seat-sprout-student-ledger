@@ -1,4 +1,5 @@
 # Tareas
 
-- [ ] Probar con una sesión real: editar, cambiar la foto, registrar un pago, agregar un integrante y eliminar uno (el agente no modifica integrantes reales sin permiso).
-- [ ] Módulo EVENTOS INSTITUCIONALES (permanente, varios eventos al año): eventos, cronogramas, asignaciones, puestos, horarios y rotaciones, botón CAMBIAR ROTACIÓN para supervisores, avisos en tiempo real por rol, consulta para estudiantes, historial. Respondido: cada estudiante con su cuenta; blanco y azul en toda la app (ya aplicado). avisos dentro de la app con campana. Siguiente: explicar y aplicar los cambios de base de datos, luego las pantallas.
+- [ ] Probar con una sesión real: menú, editar, cambiar la foto, registrar un pago, agregar y eliminar un integrante, cambiar contraseña en Mi cuenta (el agente no tiene sesión ni modifica integrantes reales sin permiso).
+- [ ] Parte 1 pendiente: Cuentas y roles (conectar src/lib/cuentas.functions.ts: crear, suspender, restablecer, enlazar cupo), quitar «Crear cuenta» del acceso, exigir cambio de contraseña temporal, vista de Personas para estudiante.
+- [ ] Parte 2: Eventos, Cronogramas, Logística, Rotaciones, Solicitudes, Avisos con campana (lógica lista en src/lib/modulos.ts; hoy aparecen como «Próximamente» en /menu).

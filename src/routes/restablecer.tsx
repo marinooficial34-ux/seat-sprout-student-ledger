@@ -86,7 +86,7 @@ function RestablecerPage() {
     try {
       await definirNuevaPassword(password);
       toast.success("Contraseña actualizada. Ya puedes ingresar.");
-      await navigate({ to: "/salon", replace: true });
+      await navigate({ to: "/menu", replace: true });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "No pudimos guardar la contraseña.");
     } finally {

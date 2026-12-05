@@ -42,7 +42,7 @@ function AuthPage() {
     void supabase.auth.getUser().then(({ data }) => {
       if (!montado) return;
       if (data.user) {
-        void navigate({ to: "/salon", replace: true });
+        void navigate({ to: "/menu", replace: true });
       } else {
         setComprobando(false);
       }

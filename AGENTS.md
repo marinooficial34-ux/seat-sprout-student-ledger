@@ -36,4 +36,5 @@ use the editor.
 - Attach the Supabase bearer token in function middleware while preserving request middleware; protected server functions validate caller access independently.
 - Removing a member clears the seat row to the fixed empty-seat values via an authenticated server function, never a row DELETE; payments are removed first (admin-only by RLS) so they cannot leak to the seat's next occupant.
 - The member code is derived from the seat number (S + number), not stored; why: seats are fixed and codes stay unique.
+- The signed-in home is /menu; each module is a sibling route under _authenticated, and admin-only ones redirect in beforeLoad using the layout's esAdmin context; why: that flag only shapes the UI, RLS enforces access.
 - Member search is local component state, not URL search; why: the auth layout's beforeLoad re-verifies the session on every navigation.

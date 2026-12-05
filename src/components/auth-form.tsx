@@ -48,7 +48,7 @@ export function AuthForm() {
         toast.error(mensajeError(error.message));
         return;
       }
-      await navigate({ to: "/salon", replace: true });
+      await navigate({ to: "/menu", replace: true });
       return;
     }
 
@@ -65,7 +65,7 @@ export function AuthForm() {
     }
 
     if (data.session) {
-      await navigate({ to: "/salon", replace: true });
+      await navigate({ to: "/menu", replace: true });
       return;
     }
 

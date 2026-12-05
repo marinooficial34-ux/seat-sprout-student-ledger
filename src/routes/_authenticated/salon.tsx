@@ -1,5 +1,5 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import {
   AlertCircle,
   CheckCircle2,
@@ -157,6 +157,9 @@ function SalonPage() {
           </div>
           <div className="flex items-center gap-1 sm:gap-3">
             <span className="hidden max-w-52 truncate text-sm text-muted-foreground md:block">{userEmail}</span>
+            <Link to="/menu" className="inline-flex h-9 items-center rounded-md px-3 text-sm font-medium hover:bg-accent">
+              Menú
+            </Link>
             <SignOutButton />
           </div>
         </div>
@@ -165,7 +168,7 @@ function SalonPage() {
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
         <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-widest text-primary">Panel principal</p>
+            <p className="text-sm font-semibold uppercase tracking-widest text-primary">Personas</p>
             <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight sm:text-5xl">Tu salón, de un vistazo</h1>
             <p className="mt-2 text-sm text-muted-foreground sm:text-base">Selecciona un cupo para ver su ficha o registrar un estudiante.</p>
           </div>

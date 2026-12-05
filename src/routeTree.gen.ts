@@ -14,6 +14,9 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RecuperarRouteImport } from './routes/recuperar'
 import { Route as RestablecerRouteImport } from './routes/restablecer'
+import { Route as AuthenticatedCuentaRouteImport } from './routes/_authenticated/cuenta'
+import { Route as AuthenticatedMenuRouteImport } from './routes/_authenticated/menu'
+import { Route as AuthenticatedPagosRouteImport } from './routes/_authenticated/pagos'
 import { Route as AuthenticatedSalonRouteImport } from './routes/_authenticated/salon'
 
 const IndexRoute = IndexRouteImport.update({
@@ -40,6 +43,21 @@ const RestablecerRoute = RestablecerRouteImport.update({
   path: '/restablecer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCuentaRoute = AuthenticatedCuentaRouteImport.update({
+  id: '/cuenta',
+  path: '/cuenta',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMenuRoute = AuthenticatedMenuRouteImport.update({
+  id: '/menu',
+  path: '/menu',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPagosRoute = AuthenticatedPagosRouteImport.update({
+  id: '/pagos',
+  path: '/pagos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSalonRoute = AuthenticatedSalonRouteImport.update({
   id: '/salon',
   path: '/salon',
@@ -51,6 +69,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/recuperar': typeof RecuperarRoute
   '/restablecer': typeof RestablecerRoute
+  '/cuenta': typeof AuthenticatedCuentaRoute
+  '/menu': typeof AuthenticatedMenuRoute
+  '/pagos': typeof AuthenticatedPagosRoute
   '/salon': typeof AuthenticatedSalonRoute
 }
 export interface FileRoutesByTo {
@@ -58,6 +79,9 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/recuperar': typeof RecuperarRoute
   '/restablecer': typeof RestablecerRoute
+  '/cuenta': typeof AuthenticatedCuentaRoute
+  '/menu': typeof AuthenticatedMenuRoute
+  '/pagos': typeof AuthenticatedPagosRoute
   '/salon': typeof AuthenticatedSalonRoute
 }
 export interface FileRoutesById {
@@ -67,13 +91,32 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/recuperar': typeof RecuperarRoute
   '/restablecer': typeof RestablecerRoute
+  '/_authenticated/cuenta': typeof AuthenticatedCuentaRoute
+  '/_authenticated/menu': typeof AuthenticatedMenuRoute
+  '/_authenticated/pagos': typeof AuthenticatedPagosRoute
   '/_authenticated/salon': typeof AuthenticatedSalonRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/recuperar' | '/restablecer' | '/salon'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/recuperar'
+    | '/restablecer'
+    | '/cuenta'
+    | '/menu'
+    | '/pagos'
+    | '/salon'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/recuperar' | '/restablecer' | '/salon'
+  to:
+    | '/'
+    | '/auth'
+    | '/recuperar'
+    | '/restablecer'
+    | '/cuenta'
+    | '/menu'
+    | '/pagos'
+    | '/salon'
   id:
     | '__root__'
     | '/'
@@ -81,6 +124,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/recuperar'
     | '/restablecer'
+    | '/_authenticated/cuenta'
+    | '/_authenticated/menu'
+    | '/_authenticated/pagos'
     | '/_authenticated/salon'
   fileRoutesById: FileRoutesById
 }
@@ -129,6 +175,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RestablecerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/cuenta': {
+      id: '/_authenticated/cuenta'
+      path: '/cuenta'
+      fullPath: '/cuenta'
+      preLoaderRoute: typeof AuthenticatedCuentaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/menu': {
+      id: '/_authenticated/menu'
+      path: '/menu'
+      fullPath: '/menu'
+      preLoaderRoute: typeof AuthenticatedMenuRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pagos': {
+      id: '/_authenticated/pagos'
+      path: '/pagos'
+      fullPath: '/pagos'
+      preLoaderRoute: typeof AuthenticatedPagosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/salon': {
       id: '/_authenticated/salon'
       path: '/salon'
@@ -140,10 +207,16 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCuentaRoute: typeof AuthenticatedCuentaRoute
+  AuthenticatedMenuRoute: typeof AuthenticatedMenuRoute
+  AuthenticatedPagosRoute: typeof AuthenticatedPagosRoute
   AuthenticatedSalonRoute: typeof AuthenticatedSalonRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCuentaRoute: AuthenticatedCuentaRoute,
+  AuthenticatedMenuRoute: AuthenticatedMenuRoute,
+  AuthenticatedPagosRoute: AuthenticatedPagosRoute,
   AuthenticatedSalonRoute: AuthenticatedSalonRoute,
 }
 

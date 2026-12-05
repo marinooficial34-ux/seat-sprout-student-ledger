@@ -18,9 +18,13 @@ export const Route = createFileRoute("/_authenticated")({
 
     if (errorPerfil) throw new Error("No pudimos verificar la autorización de tu cuenta.");
 
+    // Solo decide qué botones se muestran: los permisos reales los aplica la base de datos.
+    const { data: roles } = await supabase.from("roles_usuario").select("role").eq("user_id", data.user.id);
+
     return {
       userEmail: data.user.email ?? perfil?.activo ? data.user.email ?? "" : "",
       cuentaActiva: perfil?.activo ?? false,
+      esAdmin: (roles ?? []).some((rol) => rol.role === "admin"),
     };
   },
   component: AuthenticatedLayout,
