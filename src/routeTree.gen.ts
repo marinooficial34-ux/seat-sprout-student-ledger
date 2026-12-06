@@ -14,9 +14,12 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RecuperarRouteImport } from './routes/recuperar'
 import { Route as RestablecerRouteImport } from './routes/restablecer'
+import { Route as AuthenticatedCronogramasRouteImport } from './routes/_authenticated/cronogramas'
 import { Route as AuthenticatedCuentaRouteImport } from './routes/_authenticated/cuenta'
+import { Route as AuthenticatedCuentasRouteImport } from './routes/_authenticated/cuentas'
 import { Route as AuthenticatedMenuRouteImport } from './routes/_authenticated/menu'
 import { Route as AuthenticatedPagosRouteImport } from './routes/_authenticated/pagos'
+import { Route as AuthenticatedRotacionesRouteImport } from './routes/_authenticated/rotaciones'
 import { Route as AuthenticatedSalonRouteImport } from './routes/_authenticated/salon'
 
 const IndexRoute = IndexRouteImport.update({
@@ -43,9 +46,20 @@ const RestablecerRoute = RestablecerRouteImport.update({
   path: '/restablecer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCronogramasRoute =
+  AuthenticatedCronogramasRouteImport.update({
+    id: '/cronogramas',
+    path: '/cronogramas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCuentaRoute = AuthenticatedCuentaRouteImport.update({
   id: '/cuenta',
   path: '/cuenta',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCuentasRoute = AuthenticatedCuentasRouteImport.update({
+  id: '/cuentas',
+  path: '/cuentas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMenuRoute = AuthenticatedMenuRouteImport.update({
@@ -56,6 +70,11 @@ const AuthenticatedMenuRoute = AuthenticatedMenuRouteImport.update({
 const AuthenticatedPagosRoute = AuthenticatedPagosRouteImport.update({
   id: '/pagos',
   path: '/pagos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRotacionesRoute = AuthenticatedRotacionesRouteImport.update({
+  id: '/rotaciones',
+  path: '/rotaciones',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSalonRoute = AuthenticatedSalonRouteImport.update({
@@ -69,9 +88,12 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/recuperar': typeof RecuperarRoute
   '/restablecer': typeof RestablecerRoute
+  '/cronogramas': typeof AuthenticatedCronogramasRoute
   '/cuenta': typeof AuthenticatedCuentaRoute
+  '/cuentas': typeof AuthenticatedCuentasRoute
   '/menu': typeof AuthenticatedMenuRoute
   '/pagos': typeof AuthenticatedPagosRoute
+  '/rotaciones': typeof AuthenticatedRotacionesRoute
   '/salon': typeof AuthenticatedSalonRoute
 }
 export interface FileRoutesByTo {
@@ -79,9 +101,12 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/recuperar': typeof RecuperarRoute
   '/restablecer': typeof RestablecerRoute
+  '/cronogramas': typeof AuthenticatedCronogramasRoute
   '/cuenta': typeof AuthenticatedCuentaRoute
+  '/cuentas': typeof AuthenticatedCuentasRoute
   '/menu': typeof AuthenticatedMenuRoute
   '/pagos': typeof AuthenticatedPagosRoute
+  '/rotaciones': typeof AuthenticatedRotacionesRoute
   '/salon': typeof AuthenticatedSalonRoute
 }
 export interface FileRoutesById {
@@ -91,9 +116,12 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/recuperar': typeof RecuperarRoute
   '/restablecer': typeof RestablecerRoute
+  '/_authenticated/cronogramas': typeof AuthenticatedCronogramasRoute
   '/_authenticated/cuenta': typeof AuthenticatedCuentaRoute
+  '/_authenticated/cuentas': typeof AuthenticatedCuentasRoute
   '/_authenticated/menu': typeof AuthenticatedMenuRoute
   '/_authenticated/pagos': typeof AuthenticatedPagosRoute
+  '/_authenticated/rotaciones': typeof AuthenticatedRotacionesRoute
   '/_authenticated/salon': typeof AuthenticatedSalonRoute
 }
 export interface FileRouteTypes {
@@ -103,9 +131,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/recuperar'
     | '/restablecer'
+    | '/cronogramas'
     | '/cuenta'
+    | '/cuentas'
     | '/menu'
     | '/pagos'
+    | '/rotaciones'
     | '/salon'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -113,9 +144,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/recuperar'
     | '/restablecer'
+    | '/cronogramas'
     | '/cuenta'
+    | '/cuentas'
     | '/menu'
     | '/pagos'
+    | '/rotaciones'
     | '/salon'
   id:
     | '__root__'
@@ -124,9 +158,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/recuperar'
     | '/restablecer'
+    | '/_authenticated/cronogramas'
     | '/_authenticated/cuenta'
+    | '/_authenticated/cuentas'
     | '/_authenticated/menu'
     | '/_authenticated/pagos'
+    | '/_authenticated/rotaciones'
     | '/_authenticated/salon'
   fileRoutesById: FileRoutesById
 }
@@ -175,11 +212,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RestablecerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/cronogramas': {
+      id: '/_authenticated/cronogramas'
+      path: '/cronogramas'
+      fullPath: '/cronogramas'
+      preLoaderRoute: typeof AuthenticatedCronogramasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/cuenta': {
       id: '/_authenticated/cuenta'
       path: '/cuenta'
       fullPath: '/cuenta'
       preLoaderRoute: typeof AuthenticatedCuentaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cuentas': {
+      id: '/_authenticated/cuentas'
+      path: '/cuentas'
+      fullPath: '/cuentas'
+      preLoaderRoute: typeof AuthenticatedCuentasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/menu': {
@@ -196,6 +247,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPagosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/rotaciones': {
+      id: '/_authenticated/rotaciones'
+      path: '/rotaciones'
+      fullPath: '/rotaciones'
+      preLoaderRoute: typeof AuthenticatedRotacionesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/salon': {
       id: '/_authenticated/salon'
       path: '/salon'
@@ -207,16 +265,22 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCronogramasRoute: typeof AuthenticatedCronogramasRoute
   AuthenticatedCuentaRoute: typeof AuthenticatedCuentaRoute
+  AuthenticatedCuentasRoute: typeof AuthenticatedCuentasRoute
   AuthenticatedMenuRoute: typeof AuthenticatedMenuRoute
   AuthenticatedPagosRoute: typeof AuthenticatedPagosRoute
+  AuthenticatedRotacionesRoute: typeof AuthenticatedRotacionesRoute
   AuthenticatedSalonRoute: typeof AuthenticatedSalonRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCronogramasRoute: AuthenticatedCronogramasRoute,
   AuthenticatedCuentaRoute: AuthenticatedCuentaRoute,
+  AuthenticatedCuentasRoute: AuthenticatedCuentasRoute,
   AuthenticatedMenuRoute: AuthenticatedMenuRoute,
   AuthenticatedPagosRoute: AuthenticatedPagosRoute,
+  AuthenticatedRotacionesRoute: AuthenticatedRotacionesRoute,
   AuthenticatedSalonRoute: AuthenticatedSalonRoute,
 }
 

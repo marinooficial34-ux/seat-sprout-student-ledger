@@ -38,3 +38,6 @@ use the editor.
 - The member code is derived from the seat number (S + number), not stored; why: seats are fixed and codes stay unique.
 - The signed-in home is /menu; each module is a sibling route under _authenticated, and admin-only ones redirect in beforeLoad using the layout's esAdmin context; why: that flag only shapes the UI, RLS enforces access.
 - Member search is local component state, not URL search; why: the auth layout's beforeLoad re-verifies the session on every navigation.
+- Rotaciones and Cronogramas share one component over `actividades` filtered by `tipo`; a rotation stores the service in `titulo` and the institution in `lugar`; why: no new tables or columns.
+- Account management (create, suspend, reset password, link seat) runs only through `cuentas.functions.ts`, which re-reads the caller's role from the database before using the admin client; why: these need the Auth admin API and the browser's role flag is not trusted.
+- Public sign-up is not offered in the UI; accounts are created by an administrator with a one-time temporary password, and the auth layout blocks every module until it is changed.

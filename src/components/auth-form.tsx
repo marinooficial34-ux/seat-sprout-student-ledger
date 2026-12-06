@@ -86,28 +86,6 @@ export function AuthForm() {
         </p>
       </div>
 
-      <div className="mb-6 grid grid-cols-2 rounded-xl bg-muted p-1" aria-label="Opciones de acceso">
-        {(["ingresar", "crear"] as const).map((opcion) => (
-          <button
-            key={opcion}
-            type="button"
-            onClick={() => {
-              setModo(opcion);
-              setConfirmacionEnviada(false);
-            }}
-            className={cn(
-              "rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors",
-              modo === opcion
-                ? "bg-card text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-            aria-pressed={modo === opcion}
-          >
-            {opcion === "ingresar" ? "Iniciar sesión" : "Crear cuenta"}
-          </button>
-        ))}
-      </div>
-
       {confirmacionEnviada ? (
         <div className="rounded-2xl border border-available/30 bg-available-soft p-5" role="status">
           <h2 className="font-semibold text-available-foreground">Revisa tu correo</h2>

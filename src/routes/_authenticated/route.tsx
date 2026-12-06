@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { Clock, HeartPulse } from "lucide-react";
 
+import { PasswordInicial } from "@/components/password-inicial";
 import { SignOutButton } from "@/components/sign-out-button";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/_authenticated")({
 
     const { data: perfil, error: errorPerfil } = await supabase
       .from("perfiles")
-      .select("activo")
+      .select("activo,debe_cambiar_password")
       .eq("id", data.user.id)
       .maybeSingle();
 
@@ -23,7 +24,9 @@ export const Route = createFileRoute("/_authenticated")({
 
     return {
       userEmail: data.user.email ?? perfil?.activo ? data.user.email ?? "" : "",
+      userId: data.user.id,
       cuentaActiva: perfil?.activo ?? false,
+      debeCambiarPassword: perfil?.debe_cambiar_password ?? false,
       esAdmin: (roles ?? []).some((rol) => rol.role === "admin"),
     };
   },
@@ -31,7 +34,9 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedLayout() {
-  const { cuentaActiva, userEmail } = Route.useRouteContext();
+  const { cuentaActiva, userEmail, debeCambiarPassword } = Route.useRouteContext();
+  // Con contraseña temporal no se abre ningún módulo: la base de datos tampoco entrega datos hasta cambiarla.
+  if (cuentaActiva && debeCambiarPassword) return <PasswordInicial email={userEmail} />;
   if (cuentaActiva) return <Outlet />;
 
   return (

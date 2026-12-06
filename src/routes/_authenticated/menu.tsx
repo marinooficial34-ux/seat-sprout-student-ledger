@@ -34,20 +34,20 @@ interface Modulo {
   titulo: string;
   detalle: string;
   icono: LucideIcon;
-  to: "/salon" | "/pagos" | "/cuenta" | null;
+  to: "/salon" | "/pagos" | "/cuenta" | "/rotaciones" | "/cronogramas" | "/cuentas" | null;
   soloAdmin?: boolean;
 }
 
 const MODULOS: Modulo[] = [
   { titulo: "Personas", detalle: "Los 32 cupos y sus fichas", icono: Users, to: "/salon" },
   { titulo: "Logística", detalle: "Puestos y responsabilidades", icono: Truck, to: null },
-  { titulo: "Cronogramas", detalle: "Actividades y horarios", icono: CalendarClock, to: null },
+  { titulo: "Cronogramas", detalle: "Actividades y horarios", icono: CalendarClock, to: "/cronogramas" },
   { titulo: "Eventos", detalle: "Eventos institucionales", icono: CalendarDays, to: null },
   { titulo: "Pagos", detalle: "Quién está al día", icono: CreditCard, to: "/pagos", soloAdmin: true },
-  { titulo: "Rotaciones", detalle: "Turnos y cambios", icono: RefreshCw, to: null },
+  { titulo: "Rotaciones", detalle: "Rotaciones hospitalarias", icono: RefreshCw, to: "/rotaciones" },
   { titulo: "Solicitudes", detalle: "Cambios de horario", icono: ArrowLeftRight, to: null },
   { titulo: "Avisos", detalle: "Notificaciones", icono: Bell, to: null },
-  { titulo: "Cuentas y roles", detalle: "Accesos y permisos", icono: ShieldCheck, to: null, soloAdmin: true },
+  { titulo: "Cuentas y roles", detalle: "Accesos y permisos", icono: ShieldCheck, to: "/cuentas", soloAdmin: true },
   { titulo: "Mi cuenta", detalle: "Tus datos y contraseña", icono: UserCircle, to: "/cuenta" },
 ];
 
