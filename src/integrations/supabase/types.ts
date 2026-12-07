@@ -399,7 +399,8 @@ export type Database = {
       }
       solicitudes_cambio: {
         Row: {
-          actividad_id: string
+          actividad_id: string | null
+          asunto: string | null
           created_at: string
           estado: string
           fecha_propuesta: string | null
@@ -414,7 +415,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          actividad_id: string
+          actividad_id?: string | null
+          asunto?: string | null
           created_at?: string
           estado?: string
           fecha_propuesta?: string | null
@@ -428,7 +430,8 @@ export type Database = {
           user_id?: string
         }
         Update: {
-          actividad_id?: string
+          actividad_id?: string | null
+          asunto?: string | null
           created_at?: string
           estado?: string
           fecha_propuesta?: string | null

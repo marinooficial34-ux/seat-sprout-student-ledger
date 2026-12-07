@@ -134,6 +134,24 @@ export async function solicitarCambio(actividadId: string, motivo: string, propu
   if (error) throw new Error("No se envió la solicitud. Inténtalo de nuevo.");
 }
 
+export async function enviarSolicitudGeneral(asunto: string, motivo: string, fecha: string | null): Promise<void> {
+  const { error } = await supabase.from("solicitudes_cambio").insert({
+    asunto: asunto.trim(), motivo: motivo.trim(), fecha_propuesta: fecha,
+  });
+  if (error) throw new Error("No se envió la solicitud. Inténtalo de nuevo.");
+}
+
+async function listarActividadesSolicitables() {
+  const { data, error } = await supabase.from("actividades")
+    .select("id,tipo,titulo,fecha,hora_inicio,hora_fin")
+    .order("fecha", { ascending: false }).order("hora_inicio", { ascending: false });
+  if (error) throw new Error("No pudimos cargar las actividades.");
+  return data;
+}
+export const actividadesSolicitablesQuery = queryOptions({
+  queryKey: ["actividades-solicitables"], queryFn: listarActividadesSolicitables,
+});
+
 async function listarSolicitudes() {
   const { data, error } = await supabase.from("solicitudes_cambio")
     .select("*, actividades(titulo,tipo,fecha,hora_inicio,hora_fin), perfiles(nombre,email)")
@@ -152,7 +170,8 @@ export async function resolverSolicitud(id: string, aprobar: boolean, respuesta:
 
 async function listarEventos() {
   const { data, error } = await supabase.from("eventos")
-    .select("*, actividades(id,tipo,titulo,fecha,hora_inicio,hora_fin)").order("fecha").order("hora");
+    .select("*, actividades(id,tipo,titulo,fecha,hora_inicio,hora_fin,publicado,para_todos,actividad_asignaciones(user_id,responsabilidad))")
+    .order("fecha").order("hora");
   if (error) throw new Error("No pudimos cargar los eventos.");
   return data;
 }
@@ -167,18 +186,44 @@ export interface EventoInput {
   lugar: string | null;
   descripcion: string | null;
   publicado: boolean;
+  actividadResponsablesId: string | null;
+  responsables: { user_id: string; responsabilidad: string | null }[];
 }
-export async function guardarEvento({ id, ...campos }: EventoInput): Promise<void> {
+export async function guardarEvento({ id, actividadResponsablesId, responsables, ...campos }: EventoInput): Promise<void> {
   const consulta = id
-    ? supabase.from("eventos").update(campos).eq("id", id).select("id")
-    : supabase.from("eventos").insert(campos).select("id");
+    ? supabase.from("eventos").update(campos).eq("id", id).select("id").single()
+    : supabase.from("eventos").insert(campos).select("id").single();
   const { data, error } = await consulta;
-  if (error || data.length === 0) throw new Error("No se guardó el evento. Revisa tu autorización.");
+  if (error || !data) throw new Error("No se guardó el evento. Revisa tu autorización.");
+
+  if (actividadResponsablesId || responsables.length > 0) {
+    try {
+      await guardarActividad({
+        id: actividadResponsablesId,
+        tipo: "logistica",
+        titulo: `Responsables · ${campos.nombre}`,
+        descripcion: "Asignación institucional del evento.",
+        fecha: campos.fecha,
+        hora_inicio: campos.hora,
+        hora_fin: null,
+        lugar: campos.lugar,
+        evento_id: data.id,
+        publicado: campos.publicado,
+        para_todos: false,
+        asignados: responsables,
+      });
+    } catch {
+      throw new Error("El evento se guardó, pero no se actualizaron todos los responsables. Ábrelo y vuelve a intentarlo.");
+    }
+  }
 }
-/** Los eventos no se borran: se archivan para conservar su historial. */
+/** Los eventos no se borran: se cancelan o archivan para conservar su historial. */
 export async function archivarEvento(id: string, archivado: boolean): Promise<void> {
-  const { data, error } = await supabase.from("eventos").update({ archivado }).eq("id", id).select("id");
-  if (error || data.length === 0) throw new Error("No se pudo actualizar el evento.");
+  const { data, error } = await supabase.from("eventos").update({ archivado }).eq("id", id).select("id,publicado").single();
+  if (error || !data) throw new Error("No se pudo actualizar el evento.");
+  const { error: errorActividades } = await supabase.from("actividades")
+    .update({ publicado: archivado ? false : data.publicado }).eq("evento_id", id);
+  if (errorActividades) throw new Error("El evento cambió, pero no se actualizó la visibilidad de sus asignaciones.");
 }
 
 async function listarAvisos() {
@@ -200,16 +245,17 @@ export function avisosSinLeer(avisos: Pick<Aviso, "id" | "user_id" | "created_by
 
 export async function marcarLeidos(ids: string[]): Promise<void> {
   if (ids.length === 0) return;
-  await supabase.from("notificaciones_leidas")
+  const { error } = await supabase.from("notificaciones_leidas")
     .upsert(ids.map((id) => ({ notificacion_id: id })), { onConflict: "notificacion_id,user_id", ignoreDuplicates: true });
+  if (error) throw new Error("No se pudo marcar como leído.");
 }
 export async function publicarAviso(titulo: string, mensaje: string, userId: string | null): Promise<void> {
   const { error } = await supabase.from("notificaciones").insert({ titulo, mensaje, user_id: userId });
   if (error) throw new Error("No se publicó el aviso. Revisa tu autorización.");
 }
 export async function eliminarAviso(id: string): Promise<void> {
-  const { error } = await supabase.from("notificaciones").delete().eq("id", id);
-  if (error) throw new Error("No se eliminó el aviso.");
+  const { data, error } = await supabase.from("notificaciones").delete().eq("id", id).select("id");
+  if (error || data.length === 0) throw new Error("No se eliminó el aviso.");
 }
 
 async function listarCuentas() {

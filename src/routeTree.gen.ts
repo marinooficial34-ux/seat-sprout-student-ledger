@@ -14,13 +14,17 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RecuperarRouteImport } from './routes/recuperar'
 import { Route as RestablecerRouteImport } from './routes/restablecer'
+import { Route as AuthenticatedAvisosRouteImport } from './routes/_authenticated/avisos'
 import { Route as AuthenticatedCronogramasRouteImport } from './routes/_authenticated/cronogramas'
 import { Route as AuthenticatedCuentaRouteImport } from './routes/_authenticated/cuenta'
 import { Route as AuthenticatedCuentasRouteImport } from './routes/_authenticated/cuentas'
+import { Route as AuthenticatedEventosRouteImport } from './routes/_authenticated/eventos'
+import { Route as AuthenticatedLogisticaRouteImport } from './routes/_authenticated/logistica'
 import { Route as AuthenticatedMenuRouteImport } from './routes/_authenticated/menu'
 import { Route as AuthenticatedPagosRouteImport } from './routes/_authenticated/pagos'
 import { Route as AuthenticatedRotacionesRouteImport } from './routes/_authenticated/rotaciones'
 import { Route as AuthenticatedSalonRouteImport } from './routes/_authenticated/salon'
+import { Route as AuthenticatedSolicitudesRouteImport } from './routes/_authenticated/solicitudes'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +50,11 @@ const RestablecerRoute = RestablecerRouteImport.update({
   path: '/restablecer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAvisosRoute = AuthenticatedAvisosRouteImport.update({
+  id: '/avisos',
+  path: '/avisos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCronogramasRoute =
   AuthenticatedCronogramasRouteImport.update({
     id: '/cronogramas',
@@ -60,6 +69,16 @@ const AuthenticatedCuentaRoute = AuthenticatedCuentaRouteImport.update({
 const AuthenticatedCuentasRoute = AuthenticatedCuentasRouteImport.update({
   id: '/cuentas',
   path: '/cuentas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedEventosRoute = AuthenticatedEventosRouteImport.update({
+  id: '/eventos',
+  path: '/eventos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedLogisticaRoute = AuthenticatedLogisticaRouteImport.update({
+  id: '/logistica',
+  path: '/logistica',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMenuRoute = AuthenticatedMenuRouteImport.update({
@@ -82,32 +101,46 @@ const AuthenticatedSalonRoute = AuthenticatedSalonRouteImport.update({
   path: '/salon',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSolicitudesRoute =
+  AuthenticatedSolicitudesRouteImport.update({
+    id: '/solicitudes',
+    path: '/solicitudes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/recuperar': typeof RecuperarRoute
   '/restablecer': typeof RestablecerRoute
+  '/avisos': typeof AuthenticatedAvisosRoute
   '/cronogramas': typeof AuthenticatedCronogramasRoute
   '/cuenta': typeof AuthenticatedCuentaRoute
   '/cuentas': typeof AuthenticatedCuentasRoute
+  '/eventos': typeof AuthenticatedEventosRoute
+  '/logistica': typeof AuthenticatedLogisticaRoute
   '/menu': typeof AuthenticatedMenuRoute
   '/pagos': typeof AuthenticatedPagosRoute
   '/rotaciones': typeof AuthenticatedRotacionesRoute
   '/salon': typeof AuthenticatedSalonRoute
+  '/solicitudes': typeof AuthenticatedSolicitudesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/recuperar': typeof RecuperarRoute
   '/restablecer': typeof RestablecerRoute
+  '/avisos': typeof AuthenticatedAvisosRoute
   '/cronogramas': typeof AuthenticatedCronogramasRoute
   '/cuenta': typeof AuthenticatedCuentaRoute
   '/cuentas': typeof AuthenticatedCuentasRoute
+  '/eventos': typeof AuthenticatedEventosRoute
+  '/logistica': typeof AuthenticatedLogisticaRoute
   '/menu': typeof AuthenticatedMenuRoute
   '/pagos': typeof AuthenticatedPagosRoute
   '/rotaciones': typeof AuthenticatedRotacionesRoute
   '/salon': typeof AuthenticatedSalonRoute
+  '/solicitudes': typeof AuthenticatedSolicitudesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -116,13 +149,17 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/recuperar': typeof RecuperarRoute
   '/restablecer': typeof RestablecerRoute
+  '/_authenticated/avisos': typeof AuthenticatedAvisosRoute
   '/_authenticated/cronogramas': typeof AuthenticatedCronogramasRoute
   '/_authenticated/cuenta': typeof AuthenticatedCuentaRoute
   '/_authenticated/cuentas': typeof AuthenticatedCuentasRoute
+  '/_authenticated/eventos': typeof AuthenticatedEventosRoute
+  '/_authenticated/logistica': typeof AuthenticatedLogisticaRoute
   '/_authenticated/menu': typeof AuthenticatedMenuRoute
   '/_authenticated/pagos': typeof AuthenticatedPagosRoute
   '/_authenticated/rotaciones': typeof AuthenticatedRotacionesRoute
   '/_authenticated/salon': typeof AuthenticatedSalonRoute
+  '/_authenticated/solicitudes': typeof AuthenticatedSolicitudesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -131,26 +168,34 @@ export interface FileRouteTypes {
     | '/auth'
     | '/recuperar'
     | '/restablecer'
+    | '/avisos'
     | '/cronogramas'
     | '/cuenta'
     | '/cuentas'
+    | '/eventos'
+    | '/logistica'
     | '/menu'
     | '/pagos'
     | '/rotaciones'
     | '/salon'
+    | '/solicitudes'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/recuperar'
     | '/restablecer'
+    | '/avisos'
     | '/cronogramas'
     | '/cuenta'
     | '/cuentas'
+    | '/eventos'
+    | '/logistica'
     | '/menu'
     | '/pagos'
     | '/rotaciones'
     | '/salon'
+    | '/solicitudes'
   id:
     | '__root__'
     | '/'
@@ -158,13 +203,17 @@ export interface FileRouteTypes {
     | '/auth'
     | '/recuperar'
     | '/restablecer'
+    | '/_authenticated/avisos'
     | '/_authenticated/cronogramas'
     | '/_authenticated/cuenta'
     | '/_authenticated/cuentas'
+    | '/_authenticated/eventos'
+    | '/_authenticated/logistica'
     | '/_authenticated/menu'
     | '/_authenticated/pagos'
     | '/_authenticated/rotaciones'
     | '/_authenticated/salon'
+    | '/_authenticated/solicitudes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -212,6 +261,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RestablecerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/avisos': {
+      id: '/_authenticated/avisos'
+      path: '/avisos'
+      fullPath: '/avisos'
+      preLoaderRoute: typeof AuthenticatedAvisosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/cronogramas': {
       id: '/_authenticated/cronogramas'
       path: '/cronogramas'
@@ -231,6 +287,20 @@ declare module '@tanstack/react-router' {
       path: '/cuentas'
       fullPath: '/cuentas'
       preLoaderRoute: typeof AuthenticatedCuentasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/eventos': {
+      id: '/_authenticated/eventos'
+      path: '/eventos'
+      fullPath: '/eventos'
+      preLoaderRoute: typeof AuthenticatedEventosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/logistica': {
+      id: '/_authenticated/logistica'
+      path: '/logistica'
+      fullPath: '/logistica'
+      preLoaderRoute: typeof AuthenticatedLogisticaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/menu': {
@@ -261,27 +331,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSalonRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/solicitudes': {
+      id: '/_authenticated/solicitudes'
+      path: '/solicitudes'
+      fullPath: '/solicitudes'
+      preLoaderRoute: typeof AuthenticatedSolicitudesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAvisosRoute: typeof AuthenticatedAvisosRoute
   AuthenticatedCronogramasRoute: typeof AuthenticatedCronogramasRoute
   AuthenticatedCuentaRoute: typeof AuthenticatedCuentaRoute
   AuthenticatedCuentasRoute: typeof AuthenticatedCuentasRoute
+  AuthenticatedEventosRoute: typeof AuthenticatedEventosRoute
+  AuthenticatedLogisticaRoute: typeof AuthenticatedLogisticaRoute
   AuthenticatedMenuRoute: typeof AuthenticatedMenuRoute
   AuthenticatedPagosRoute: typeof AuthenticatedPagosRoute
   AuthenticatedRotacionesRoute: typeof AuthenticatedRotacionesRoute
   AuthenticatedSalonRoute: typeof AuthenticatedSalonRoute
+  AuthenticatedSolicitudesRoute: typeof AuthenticatedSolicitudesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAvisosRoute: AuthenticatedAvisosRoute,
   AuthenticatedCronogramasRoute: AuthenticatedCronogramasRoute,
   AuthenticatedCuentaRoute: AuthenticatedCuentaRoute,
   AuthenticatedCuentasRoute: AuthenticatedCuentasRoute,
+  AuthenticatedEventosRoute: AuthenticatedEventosRoute,
+  AuthenticatedLogisticaRoute: AuthenticatedLogisticaRoute,
   AuthenticatedMenuRoute: AuthenticatedMenuRoute,
   AuthenticatedPagosRoute: AuthenticatedPagosRoute,
   AuthenticatedRotacionesRoute: AuthenticatedRotacionesRoute,
   AuthenticatedSalonRoute: AuthenticatedSalonRoute,
+  AuthenticatedSolicitudesRoute: AuthenticatedSolicitudesRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

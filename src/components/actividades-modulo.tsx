@@ -17,10 +17,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { codigoIntegrante } from "@/lib/cupos-model";
 import {
   actividadesQuery, cuentasQuery, eliminarActividad, errorHorario, formatoFecha, guardarActividad, hora, hoy,
-  nombreCuenta, rangoHoras, type Actividad,
+  nombreCuenta, rangoHoras, type Actividad, type TipoActividad,
 } from "@/lib/modulos";
-
-type Tipo = "rotacion" | "cronograma";
 
 // En una rotación el servicio se guarda como título y la institución como lugar: no hacen falta columnas nuevas.
 const TEXTOS = {
@@ -38,8 +36,16 @@ const TEXTOS = {
     ayudaEstudiante: "Actividades programadas para todos los integrantes.",
     vacioAdmin: "Todavía no hay actividades. Crea la primera.", vacioEstudiante: "Todavía no hay actividades publicadas.",
   },
+  logistica: {
+    etiqueta: "Logística", titulo: "Puestos y responsabilidades", nuevo: "Nueva asignación", editar: "Editar asignación",
+    campoTitulo: "Puesto o responsabilidad", ejemploTitulo: "Control de asistencia", campoLugar: "Lugar o área", ejemploLugar: "Entrada principal",
+    campoDescripcion: "Recursos y observaciones", ayudaAdmin: "Asigna puestos, responsables y los recursos que necesitan.",
+    ayudaEstudiante: "Aquí aparecen los puestos y recursos que tienes asignados.",
+    vacioAdmin: "Todavía no hay asignaciones. Crea la primera.", vacioEstudiante: "Todavía no tienes responsabilidades asignadas.",
+  },
 } as const;
 
+interface AsignadoFormulario { user_id: string; responsabilidad: string }
 interface Formulario {
   id: string | null;
   evento_id: string | null;
@@ -50,7 +56,7 @@ interface Formulario {
   hora_inicio: string;
   hora_fin: string;
   publicado: boolean;
-  asignados: string[];
+  asignados: AsignadoFormulario[];
 }
 
 const formularioDe = (actividad: Actividad | null): Formulario => ({
@@ -63,14 +69,16 @@ const formularioDe = (actividad: Actividad | null): Formulario => ({
   hora_inicio: hora(actividad?.hora_inicio ?? null),
   hora_fin: hora(actividad?.hora_fin ?? null),
   publicado: actividad?.publicado ?? true,
-  asignados: actividad?.actividad_asignaciones.map((asignacion) => asignacion.user_id) ?? [],
+  asignados: actividad?.actividad_asignaciones.map((asignacion) => ({
+    user_id: asignacion.user_id, responsabilidad: asignacion.responsabilidad ?? "",
+  })) ?? [],
 });
 
-export function ActividadesModulo({ tipo, esAdmin }: { tipo: Tipo; esAdmin: boolean }) {
+export function ActividadesModulo({ tipo, esAdmin }: { tipo: TipoActividad; esAdmin: boolean }) {
   const textos = TEXTOS[tipo];
   const queryClient = useQueryClient();
   const actividades = useQuery(actividadesQuery(tipo));
-  const cuentas = useQuery({ ...cuentasQuery, enabled: esAdmin && tipo === "rotacion" });
+  const cuentas = useQuery({ ...cuentasQuery, enabled: esAdmin && tipo !== "cronograma" });
   const [formulario, setFormulario] = useState<Formulario | null>(null);
   const [porEliminar, setPorEliminar] = useState<Actividad | null>(null);
 
@@ -79,28 +87,22 @@ export function ActividadesModulo({ tipo, esAdmin }: { tipo: Tipo; esAdmin: bool
   const refrescar = () => queryClient.invalidateQueries({ queryKey: ["actividades", tipo] });
 
   const guardar = useMutation({
-    mutationFn: (datos: Formulario) => {
-      const previas = actividades.data?.find((actividad) => actividad.id === datos.id)?.actividad_asignaciones ?? [];
-      return guardarActividad({
-        id: datos.id,
-        tipo,
-        titulo: datos.titulo.trim(),
-        descripcion: datos.descripcion.trim() || null,
-        fecha: datos.fecha,
-        hora_inicio: datos.hora_inicio || null,
-        hora_fin: datos.hora_fin || null,
-        lugar: datos.lugar.trim() || null,
-        evento_id: datos.evento_id,
-        publicado: datos.publicado,
-        para_todos: tipo === "cronograma",
-        asignados: tipo === "rotacion"
-          ? datos.asignados.map((userId) => ({
-              user_id: userId,
-              responsabilidad: previas.find((previa) => previa.user_id === userId)?.responsabilidad ?? null,
-            }))
-          : [],
-      });
-    },
+    mutationFn: (datos: Formulario) => guardarActividad({
+      id: datos.id,
+      tipo,
+      titulo: datos.titulo.trim(),
+      descripcion: datos.descripcion.trim() || null,
+      fecha: datos.fecha,
+      hora_inicio: datos.hora_inicio || null,
+      hora_fin: datos.hora_fin || null,
+      lugar: datos.lugar.trim() || null,
+      evento_id: datos.evento_id,
+      publicado: datos.publicado,
+      para_todos: tipo === "cronograma",
+      asignados: tipo === "cronograma" ? [] : datos.asignados.map((asignado) => ({
+        user_id: asignado.user_id, responsabilidad: asignado.responsabilidad.trim() || null,
+      })),
+    }),
     onSuccess: () => {
       toast.success("Guardado.");
       setFormulario(null);
@@ -131,6 +133,17 @@ export function ActividadesModulo({ tipo, esAdmin }: { tipo: Tipo; esAdmin: bool
   }
 
   const cambiar = (cambios: Partial<Formulario>) => setFormulario((actual) => (actual ? { ...actual, ...cambios } : actual));
+  const cambiarAsignado = (userId: string, seleccionado: boolean) => {
+    if (!formulario) return;
+    cambiar({
+      asignados: seleccionado
+        ? [...formulario.asignados, { user_id: userId, responsabilidad: "" }]
+        : formulario.asignados.filter((asignado) => asignado.user_id !== userId),
+    });
+  };
+  const cambiarResponsabilidad = (userId: string, responsabilidad: string) => cambiar({
+    asignados: formulario?.asignados.map((asignado) => asignado.user_id === userId ? { ...asignado, responsabilidad } : asignado) ?? [],
+  });
   const lista = actividades.data ?? [];
   const proximas = lista.filter((actividad) => actividad.fecha >= hoy());
   const anteriores = lista.filter((actividad) => actividad.fecha < hoy()).reverse();
@@ -155,15 +168,21 @@ export function ActividadesModulo({ tipo, esAdmin }: { tipo: Tipo; esAdmin: bool
         <span className="flex items-center gap-1.5"><Clock className="size-4 text-primary" /> {rangoHoras(actividad.hora_inicio, actividad.hora_fin)}</span>
       </div>
       {actividad.descripcion && <p className="mt-3 whitespace-pre-line text-sm text-muted-foreground">{actividad.descripcion}</p>}
-      {tipo === "rotacion" && esAdmin && (
-        <p className="mt-3 flex items-start gap-1.5 text-sm">
+      {tipo !== "cronograma" && actividad.actividad_asignaciones.length > 0 && (
+        <div className="mt-3 flex items-start gap-1.5 text-sm">
           <Users className="mt-0.5 size-4 shrink-0 text-primary" />
-          <span className="min-w-0">
-            {actividad.actividad_asignaciones.length === 0
-              ? "Sin estudiantes asignados"
-              : actividad.actividad_asignaciones.map((asignacion) => nombres.get(asignacion.user_id) ?? "Cuenta").join(", ")}
-          </span>
-        </p>
+          <div className="min-w-0 space-y-1">
+            {actividad.actividad_asignaciones.map((asignacion) => (
+              <p key={asignacion.user_id}>
+                <span className="font-medium">{esAdmin ? nombres.get(asignacion.user_id) ?? "Cuenta asignada" : "Tu asignación"}</span>
+                {asignacion.responsabilidad && <span className="block text-muted-foreground">{asignacion.responsabilidad}</span>}
+              </p>
+            ))}
+          </div>
+        </div>
+      )}
+      {tipo !== "cronograma" && esAdmin && actividad.actividad_asignaciones.length === 0 && (
+        <p className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground"><Users className="size-4 text-primary" /> Sin estudiantes asignados</p>
       )}
       {esAdmin && (
         <div className="mt-4 flex gap-2">
@@ -250,7 +269,7 @@ export function ActividadesModulo({ tipo, esAdmin }: { tipo: Tipo; esAdmin: bool
                   <Input id="act-fin" type="time" value={formulario.hora_fin} onChange={(event) => cambiar({ hora_fin: event.target.value })} />
                 </div>
               </div>
-              {tipo === "cronograma" && (
+              {tipo !== "rotacion" && (
                 <div className="grid gap-2">
                   <Label htmlFor="act-lugar">{textos.campoLugar}</Label>
                   <Input id="act-lugar" maxLength={160} value={formulario.lugar} onChange={(event) => cambiar({ lugar: event.target.value })} placeholder={textos.ejemploLugar} />
@@ -261,7 +280,7 @@ export function ActividadesModulo({ tipo, esAdmin }: { tipo: Tipo; esAdmin: bool
                 <Textarea id="act-descripcion" maxLength={1000} rows={3} value={formulario.descripcion} onChange={(event) => cambiar({ descripcion: event.target.value })} />
               </div>
 
-              {tipo === "rotacion" && (
+              {tipo !== "cronograma" && (
                 <fieldset className="grid gap-2">
                   <legend className="text-sm font-medium">Estudiantes asignados ({formulario.asignados.length})</legend>
                   {cuentas.isPending ? (
@@ -273,27 +292,34 @@ export function ActividadesModulo({ tipo, esAdmin }: { tipo: Tipo; esAdmin: bool
                       para poder asignarlas.
                     </p>
                   ) : (
-                    <ul className="mt-1 max-h-52 divide-y overflow-y-auto rounded-xl border">
-                      {estudiantes.map((cuenta) => (
-                        <li key={cuenta.id}>
-                          <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm">
-                            <input
-                              type="checkbox"
-                              className="size-4 shrink-0 accent-primary"
-                              checked={formulario.asignados.includes(cuenta.id)}
-                              onChange={(event) => cambiar({
-                                asignados: event.target.checked
-                                  ? [...formulario.asignados, cuenta.id]
-                                  : formulario.asignados.filter((id) => id !== cuenta.id),
-                              })}
-                            />
-                            <span className="min-w-0 flex-1 truncate">{nombreCuenta(cuenta)}</span>
-                            {cuenta.cupo?.numero_cupo != null && (
-                              <span className="shrink-0 rounded-lg bg-muted px-2 py-0.5 text-xs font-semibold">{codigoIntegrante(cuenta.cupo.numero_cupo)}</span>
+                    <ul className="mt-1 max-h-64 divide-y overflow-y-auto rounded-xl border">
+                      {estudiantes.map((cuenta) => {
+                        const asignado = formulario.asignados.find((fila) => fila.user_id === cuenta.id);
+                        return (
+                          <li key={cuenta.id} className="px-3 py-2.5">
+                            <label className="flex cursor-pointer items-center gap-3 text-sm">
+                              <input
+                                type="checkbox"
+                                className="size-4 shrink-0 accent-primary"
+                                checked={asignado !== undefined}
+                                onChange={(event) => cambiarAsignado(cuenta.id, event.target.checked)}
+                              />
+                              <span className="min-w-0 flex-1 truncate">{nombreCuenta(cuenta)}</span>
+                              {cuenta.cupo?.numero_cupo != null && (
+                                <span className="shrink-0 rounded-lg bg-muted px-2 py-0.5 text-xs font-semibold">{codigoIntegrante(cuenta.cupo.numero_cupo)}</span>
+                              )}
+                            </label>
+                            {tipo === "logistica" && asignado && (
+                              <Input
+                                className="mt-2" maxLength={240} value={asignado.responsabilidad}
+                                aria-label={`Responsabilidad de ${nombreCuenta(cuenta)}`}
+                                placeholder="Detalle de su responsabilidad"
+                                onChange={(event) => cambiarResponsabilidad(cuenta.id, event.target.value)}
+                              />
                             )}
-                          </label>
-                        </li>
-                      ))}
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                 </fieldset>
@@ -304,7 +330,7 @@ export function ActividadesModulo({ tipo, esAdmin }: { tipo: Tipo; esAdmin: bool
                 <span>
                   <span className="font-medium">Visible para los estudiantes</span>
                   <span className="block text-muted-foreground">
-                    {tipo === "rotacion" ? "Solo la ven los estudiantes asignados." : "La ven todos los integrantes con cuenta."}
+                    {tipo === "cronograma" ? "La ven todos los integrantes con cuenta." : "Solo la ven los estudiantes asignados."}
                   </span>
                 </span>
               </label>
