@@ -239,7 +239,7 @@ export type Aviso = Awaited<ReturnType<typeof listarAvisos>>[number];
 export const avisosQuery = queryOptions({ queryKey: ["avisos"], queryFn: listarAvisos });
 
 /** Avisos sin leer dirigidos a esta cuenta (generales o personales), sin contar los que ella misma publicó. */
-export function avisosSinLeer(avisos: Pick<Aviso, "id" | "user_id" | "created_by" | "leida">[], userId: string) {
+export function avisosSinLeer<T extends Pick<Aviso, "id" | "user_id" | "created_by" | "leida">>(avisos: T[], userId: string): T[] {
   return avisos.filter((aviso) => !aviso.leida && aviso.created_by !== userId && (aviso.user_id === null || aviso.user_id === userId));
 }
 
